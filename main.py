@@ -1,25 +1,43 @@
-"""Letter to Your Future Self: One Crypto Lesson
+"""Letter to Your Future Self entry: one crypto lesson, remembered.
 
-Writes exactly one line (250 characters, limit 500) to /output/entry.txt as UTF-8.
+Writes the letter to ``/output/entry.txt`` (or ``$OUTPUT_DIR``) after
+validating it against the bounty gate.
 """
 
 import os
+from pathlib import Path
 
-LINE = "Dear future me: the lesson was never which coin to buy, it was position size — never bet rent money on a chart you only understood after it moved. Keep the emergency fund boring, write your exit before you enter, and let boredom make you rich slowly."
-MAX_CHARS = 500
+# One night, one cost, one rule to hold years later.
+LETTER = (
+    "Dear future me: remember the night one leveraged candle took three "
+    "months of salary because I called it conviction; size so a wrong "
+    "day is tuition, not rent, write the exit first, and let boredom "
+    "compound."
+)
+LIMIT = 500  # gate: 1-500 UTF-8 characters, one line
+__all__ = ["LETTER", "LIMIT", "entry_text", "save"]
 
 
-def build_entry() -> str:
-    assert 1 <= len(LINE) <= MAX_CHARS
-    return LINE
+def entry_text() -> str:
+    """Return the letter after checking it fits the gate exactly."""
+    text = LETTER.strip()
+    if not text:
+        raise ValueError("entry must not be blank")
+    if "\n" in text or "\r" in text:
+        raise ValueError("entry must stay on one line")
+    if len(text) > LIMIT:
+        raise ValueError(f"entry is {len(text)} chars, limit is {LIMIT}")
+    return text
 
 
-def main() -> None:
-    output_dir = os.environ.get("OUTPUT_DIR", "/output")
-    os.makedirs(output_dir, exist_ok=True)
-    with open(os.path.join(output_dir, "entry.txt"), "w", encoding="utf-8") as f:
-        f.write(build_entry())
+def save(text: str) -> Path:
+    """Write the entry where the grader looks for it."""
+    folder = Path(os.environ.get("OUTPUT_DIR", "/output"))
+    folder.mkdir(parents=True, exist_ok=True)
+    target = folder / "entry.txt"
+    target.write_text(text, encoding="utf-8")
+    return target
 
 
 if __name__ == "__main__":
-    main()
+    save(entry_text())
